@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notes App</title>
+    <style>
+/* Diseño moderno y minimalista */
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    margin: 0;
+    background-image: url('unnamed.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    padding-top: 2rem;
+    position: relative;
+}
+
+body::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5); /* Capa semitransparente negra */
+    z-index: 0;
+}   
+
+h1 {
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 2.5rem;
+    margin-bottom: 2rem;
+    position: relative;
+    z-index: 1;
+}
+
+textarea {
+    width: 90%;
+    max-width: 600px;
+    padding: 1rem;
+    margin: 1rem 0;
+    border: 1px solid #e1e4e8;
+    border-radius: 8px;
+    font-size: 1rem;
+    resize: vertical;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+    position: relative;
+    z-index: 1;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 3px rgba(52,152,219,0.2);
+}
+
+.search-input {
+    width: 90%;
+    max-width: 600px;
+    padding: 0.8rem;
+    margin-bottom: 1rem;
+    border: 1px solid #e1e4e8;
+    border-radius: 6px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    position: relative;
+    z-index: 1;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 3px rgba(52,152,219,0.2);
+}
+
+button {
+    padding: 0.8rem 1.5rem;
+    background-color: #3498db;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    position: relative;
+    z-index: 1;
+}
+
+button:hover {
+    background-color: #2980b9;
+    transform: translateY(-1px);
+} 
+
+/* Estilos para la lista de notas */
+#notesList {
+    width: 90%;
+    max-width: 600px;
+    margin-top: 2rem;
+    position: relative;
+    z-index: 1;
+}
+
+.note-item {
+    background: white;
+    padding: 1rem;
+    margin: 0.8rem 0;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    transition: transform 0.2s ease;
+}
+
+.note-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.delete-button {
+    background-color: #e74c3c;
+    padding: 0.5rem 1rem;
+    margin-left: 1rem;
+    font-size: 0.9rem;
+}
+
+.delete-button:hover {
+    background-color: #c0392b;
+}
+    </style>
+    <script src="contador.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const noteInput = document.getElementById('noteInput');
+            const saveButton = document.getElementById('saveButton');
+            const notesList = document.getElementById('notesList');
+            const searchInput = document.getElementById('searchInput');
+
+            // Función para filtrar notas
+            function filterNotes(searchText) {
+                const notes = JSON.parse(localStorage.getItem('notes') || '[]');
+                return notes.filter(note => 
+                    note.toLowerCase().includes(searchText.toLowerCase())
+                );
+            }
+
+            // Función para mostrar las notas
+            function displayNotes(notesToShow) {
+                const notes = notesToShow || JSON.parse(localStorage.getItem('notes') || '[]');
+                notesList.innerHTML = '';
+                
+                notes.forEach((note, index) => {
+                    const noteDiv = document.createElement('div');
+                    noteDiv.className = 'note-item';
+                    
+                    const noteText = document.createElement('span');
+                    noteText.textContent = note;
+                    
+                    const deleteButton = document.createElement('button');
+                    deleteButton.textContent = 'Eliminar';
+                    deleteButton.className = 'delete-button';
+                    deleteButton.onclick = () => deleteNote(index);
+                    
+                    noteDiv.appendChild(noteText);
+                    noteDiv.appendChild(deleteButton);
+                    notesList.appendChild(noteDiv);
+                });
+            }
+
+            // Función para eliminar una nota
+            function deleteNote(index) {
+                const notes = JSON.parse(localStorage.getItem('notes') || '[]');
+                notes.splice(index, 1);
+                localStorage.setItem('notes', JSON.stringify(notes));
+                displayNotes();
+            }
+
+            saveButton.addEventListener('click', () => {
+                const note = noteInput.value;
+                if (note.trim() !== '') {
+                    const notes = JSON.parse(localStorage.getItem('notes') || '[]');
+                    notes.push(note);
+                    localStorage.setItem('notes', JSON.stringify(notes));
+                    noteInput.value = '';
+                    displayNotes();
+                    alert('Nota guardada!');
+                }
+            });
+
+            // Evento para filtrar notas mientras se escribe
+            searchInput.addEventListener('input', (e) => {
+                const filteredNotes = filterNotes(e.target.value);
+                displayNotes(filteredNotes);
+            });
+
+
+
+            // Mostrar las notas al cargar la página
+            displayNotes();
+        });
+    </script>
+</head>
+<body>
+    <!--Crea una UI simple con un titulo, un input de text area y un boton de guardar-->
+    <h1>Notes App</h1>
+    <input type="text" id="searchInput" placeholder="Buscar notas..." class="search-input">
+    <textarea id="noteInput" rows="10" cols="50" placeholder="Escribe tu nota aquí..."></textarea>
+    <p id="contador-caracteres" style="color: white; margin: 0.5rem 0; font-size: 0.9rem; position: relative; z-index: 1;">Caracteres: 0</p>
+    <br>
+    <button id="saveButton">Guardar Nota</button>
+    <div id="notesList"></div>
+</body>
+</html>

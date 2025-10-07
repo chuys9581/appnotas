@@ -1,0 +1,14 @@
+document.addEventListener('DOMContentLoaded', () => {
+    const noteInput = document.getElementById('noteInput');
+    const saveButton = document.getElementById('saveButton');
+    const notesList = document.getElementById('notesList');
+    const searchInput = document.getElementById('searchInput');
+    const contadorCaracteres = document.getElementById('contador-caracteres'); // Nueva línea
+
+    // Añadir evento input para contar caracteres
+    noteInput.addEventListener('input', () => {
+        const numCaracteres = noteInput.value.length;
+        contadorCaracteres.textContent = `Caracteres: ${numCaracteres}`;
+    });
+
+    // ...resto del código existente...
